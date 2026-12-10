@@ -15,6 +15,20 @@
       "when": 1796894575591,
       "tag": "0001_tighten_claim_guard_and_log_order",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796897372528,
+      "tag": "0002_report_match_claim_flow",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1796897448323,
+      "tag": "0003_retire_claim_check_summary",
+      "breakpoints": true
     }
   ]
 }

@@ -1,9 +1,13 @@
-import { queryOptions, useSuspenseQuery } from "@tanstack/react-query";
-import { createFileRoute, redirect } from "@tanstack/react-router";
+import { queryOptions, useMutation, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
+import { createFileRoute, Link, redirect } from "@tanstack/react-router";
+import { useServerFn } from "@tanstack/react-start";
+import { toast } from "sonner";
 
 import { ClaimTag } from "@/components/claim-tag";
 import { PageHeading, Section, StatRow } from "@/components/dashboard-parts";
+import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
+import { receiveItemFn } from "@/lib/flow.functions";
 import {
   categoryLabel,
   claimStatusLabel,
@@ -76,6 +80,24 @@ export const Route = createFileRoute("/_authenticated/desk")({
 function DeskDashboard() {
   const { data: items } = useSuspenseQuery(deskItemsQuery);
   const { data: claims } = useSuspenseQuery(deskClaimsQuery);
+  const queryClient = useQueryClient();
+  const receive = useServerFn(receiveItemFn);
+  const receiveMutation = useMutation({
+    mutationFn: (itemId: string) => receive({ data: { itemId } }),
+    onSuccess: async (result) => {
+      if (!result.ok) {
+        toast.error(result.error);
+        return;
+      }
+      await queryClient.invalidateQueries({ queryKey: ["desk-items"] });
+      toast.success(
+        result.matches > 0
+          ? "Received. A lost report looks like a match; its owner has been told."
+          : "Received and logged. No matching lost report yet.",
+      );
+    },
+    onError: () => toast.error("The item could not be received."),
+  });
 
   const toReceive = items.filter((item) => item.status === "reported");
   const inCustody = items.filter((item) => item.desk_id !== null);
@@ -115,6 +137,17 @@ function DeskDashboard() {
             note="Reported by a finder. Not handed in yet."
             stamp="Expected"
             tone="ink"
+            action={
+              <Button
+                size="sm"
+                disabled={receiveMutation.isPending}
+                onClick={() => receiveMutation.mutate(item.id)}
+              >
+                {receiveMutation.isPending && receiveMutation.variables === item.id
+                  ? "Receiving…"
+                  : "Receive at desk"}
+              </Button>
+            }
           />
         ))}
       </Section>
@@ -133,6 +166,13 @@ function DeskDashboard() {
             }
             stamp={claimStatusLabel[claim.status]}
             tone={claimStatusTone[claim.status]}
+            action={
+              <Button asChild size="sm" variant="outline">
+                <Link to="/claims/$claimId" params={{ claimId: claim.id }}>
+                  Review answers
+                </Link>
+              </Button>
+            }
           />
         ))}
       </Section>
@@ -147,6 +187,13 @@ function DeskDashboard() {
             note="Ask for the one-time code before handing over."
             stamp={claimStatusLabel[claim.status]}
             tone={claimStatusTone[claim.status]}
+            action={
+              <Button asChild size="sm" variant="outline">
+                <Link to="/claims/$claimId" params={{ claimId: claim.id }}>
+                  Hand over
+                </Link>
+              </Button>
+            }
           />
         ))}
       </Section>

@@ -76,6 +76,8 @@ export type Database = {
         Row: {
           admin_approved_by: string | null
           approved_by: string | null
+          check_summary: string | null
+          check_verdict: string | null
           claimant_id: string
           created_at: string
           found_item_id: string
@@ -90,6 +92,8 @@ export type Database = {
         Insert: {
           admin_approved_by?: string | null
           approved_by?: string | null
+          check_summary?: string | null
+          check_verdict?: string | null
           claimant_id: string
           created_at?: string
           found_item_id: string
@@ -103,6 +107,8 @@ export type Database = {
         Update: {
           admin_approved_by?: string | null
           approved_by?: string | null
+          check_summary?: string | null
+          check_verdict?: string | null
           claimant_id?: string
           created_at?: string
           found_item_id?: string
@@ -362,6 +368,7 @@ export type Database = {
           id: string
           is_demo: boolean
           kind: Database["public"]["Enums"]["item_kind"]
+          last_actor_id: string | null
           reporter_id: string
           status: Database["public"]["Enums"]["item_status"]
           tag_no: string
@@ -380,6 +387,7 @@ export type Database = {
           id?: string
           is_demo?: boolean
           kind: Database["public"]["Enums"]["item_kind"]
+          last_actor_id?: string | null
           reporter_id: string
           status?: Database["public"]["Enums"]["item_status"]
           tag_no?: string
@@ -397,6 +405,7 @@ export type Database = {
           id?: string
           is_demo?: boolean
           kind?: Database["public"]["Enums"]["item_kind"]
+          last_actor_id?: string | null
           reporter_id?: string
           status?: Database["public"]["Enums"]["item_status"]
           tag_no?: string

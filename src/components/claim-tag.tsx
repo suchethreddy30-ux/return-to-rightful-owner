@@ -43,13 +43,15 @@ export interface ClaimTagProps {
   stamp?: string;
   tone?: Tone;
   note?: string;
+  /** Buttons or links for what can be done with this item. */
+  action?: ReactNode;
   className?: string;
 }
 
 const kindLabel = { lost: "Lost", found: "Found", claim: "Claim" } as const;
 
 /** Item card styled like a paper claim tag. */
-export function ClaimTag({ tagNo, kind, title, lines, stamp, tone, note, className }: ClaimTagProps) {
+export function ClaimTag({ tagNo, kind, title, lines, stamp, tone, note, action, className }: ClaimTagProps) {
   return (
     <article className={cn("tag-clip bg-border p-px", className)}>
       <div className="tag-clip relative h-full bg-tag py-4 pl-9 pr-4 text-tag-foreground">
@@ -80,6 +82,7 @@ export function ClaimTag({ tagNo, kind, title, lines, stamp, tone, note, classNa
             <StatusStamp tone={tone ?? "ink"}>{stamp}</StatusStamp>
           </div>
         ) : null}
+        {action ? <div className="mt-3 flex flex-wrap gap-2">{action}</div> : null}
       </div>
     </article>
   );

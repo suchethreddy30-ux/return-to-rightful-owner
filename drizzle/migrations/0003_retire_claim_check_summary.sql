@@ -1,0 +1,1 @@
+comment on column public.claims.check_summary is 'DEPRECATED: never written. A free-text summary could leak private item details to the claimant; only check_verdict is stored.';

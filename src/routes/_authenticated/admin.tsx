@@ -1,5 +1,5 @@
 import { queryOptions, useMutation, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
-import { createFileRoute, redirect } from "@tanstack/react-router";
+import { createFileRoute, Link, redirect } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { toast } from "sonner";
 
@@ -10,6 +10,7 @@ import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { supabase } from "@/integrations/supabase/client";
 import { resetDemo } from "@/lib/demo.functions";
+import { resolveDisputeFn } from "@/lib/flow.functions";
 import { dateTime, itemStatusLabel } from "@/lib/labels";
 import { canOpen } from "@/lib/roles";
 
@@ -123,6 +124,24 @@ function AdminDashboard() {
     onError: () => toast.error("Demo data could not be reset."),
   });
 
+  const resolve = useServerFn(resolveDisputeFn);
+  const resolveMutation = useMutation({
+    mutationFn: (input: { disputeId: string; outcome: "reopen" | "uphold" }) => resolve({ data: input }),
+    onSuccess: async (result, input) => {
+      if (!result.ok) {
+        toast.error(result.error);
+        return;
+      }
+      await queryClient.invalidateQueries();
+      toast.success(
+        input.outcome === "reopen"
+          ? "Claim reopened. It is back with the desk for review."
+          : "Decision kept. The item stays at the desk.",
+      );
+    },
+    onError: () => toast.error("The dispute could not be resolved."),
+  });
+
   const demoModeMutation = useMutation({
     mutationFn: async (next: boolean) => {
       const { data, error } = await supabase
@@ -166,6 +185,25 @@ function AdminDashboard() {
             note={dispute.reason}
             stamp="In dispute"
             tone="clay"
+            action={
+              <>
+                <Button
+                  size="sm"
+                  disabled={resolveMutation.isPending}
+                  onClick={() => resolveMutation.mutate({ disputeId: dispute.id, outcome: "reopen" })}
+                >
+                  Reopen claim
+                </Button>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  disabled={resolveMutation.isPending}
+                  onClick={() => resolveMutation.mutate({ disputeId: dispute.id, outcome: "uphold" })}
+                >
+                  Keep decision
+                </Button>
+              </>
+            }
           />
         ))}
       </Section>
@@ -188,6 +226,13 @@ function AdminDashboard() {
             }
             stamp="Needs admin approval"
             tone="mustard"
+            action={
+              <Button asChild size="sm" variant="outline">
+                <Link to="/claims/$claimId" params={{ claimId: claim.id }}>
+                  Review and sign off
+                </Link>
+              </Button>
+            }
           />
         ))}
       </Section>

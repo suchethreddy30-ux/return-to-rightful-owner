@@ -64,10 +64,10 @@ function Index() {
             </p>
             <div className="mt-8 flex flex-col gap-3 sm:flex-row">
               <Button asChild size="lg">
-                <Link to="/auth">Lost something?</Link>
+                <Link to="/report" search={{ kind: "lost" }}>Lost something?</Link>
               </Button>
               <Button asChild size="lg" variant="outline">
-                <Link to="/auth">I found something</Link>
+                <Link to="/report" search={{ kind: "found" }}>I found something</Link>
               </Button>
             </div>
             <p className="mt-3 text-sm text-muted-foreground">You'll be asked to sign in first.</p>
